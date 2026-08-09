@@ -1,2 +1,5 @@
 ---
 # defaults file for docker_base
+
+docker_users:
+  - "{{ lab_user }}"

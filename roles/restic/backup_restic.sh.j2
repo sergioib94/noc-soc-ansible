@@ -1,0 +1,65 @@
+#!/bin/bash
+set -euo pipefail
+
+source /home/{{ lab_user }}/.b2-credentials
+export RESTIC_PASSWORD_FILE="/home/{{ lab_user }}/.restic-password"
+
+VOLUME_PATHS=(
+  "{{ noc_soc_home }}/backups/tmp"
+  /var/lib/docker/volumes/automation_n8n-data/_data
+  /var/lib/docker/volumes/logging_loki-data/_data
+  /var/lib/docker/volumes/monitoring_grafana-storage/_data
+  /var/lib/docker/volumes/monitoring_victoriametrics-data/_data
+)
+
+BACKUP_OK=1
+
+echo "Volcando Zabbix (Postgres)..."
+mkdir -p "{{ noc_soc_home }}/backups/tmp"
+docker exec zabbix-postgres-server-1 pg_dumpall -U zabbix > "{{ noc_soc_home }}/backups/tmp/zabbix_pgdump.sql"
+
+echo "Ejecutando restic backup (local)..."
+export RESTIC_REPOSITORY="{{ restic_repo_local }}"
+restic backup "${VOLUME_PATHS[@]}" --tag noc-soc --tag "$(date +%Y%m%d)" || true
+rc=$?
+if [ $rc -eq 3 ]; then
+  echo "AVISO: backup local completado con algunos ficheros no leíbles (normal en volúmenes activos como VictoriaMetrics)"
+elif [ $rc -ne 0 ]; then
+  echo "FALLO en restic backup (local)"
+  BACKUP_OK=0
+fi
+
+echo "Ejecutando restic backup (B2)..."
+export RESTIC_REPOSITORY="{{ restic_repo_remote }}"
+restic backup "${VOLUME_PATHS[@]}" --tag noc-soc --tag "$(date +%Y%m%d)" || true
+rc=$?
+if [ $rc -eq 3 ]; then
+  echo "AVISO: backup B2 completado con algunos ficheros no leíbles (normal en volúmenes activos como VictoriaMetrics)"
+elif [ $rc -ne 0 ]; then
+  echo "FALLO en restic backup (B2)"
+  BACKUP_OK=0
+fi
+
+echo "Aplicando política de retención (local)..."
+export RESTIC_REPOSITORY="{{ restic_repo_local }}"
+restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
+
+echo "Aplicando política de retención (B2)..."
+export RESTIC_REPOSITORY="{{ restic_repo_remote }}"
+restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
+
+echo "Verificando integridad del repositorio (local)..."
+export RESTIC_REPOSITORY="{{ restic_repo_local }}"
+restic check
+
+echo "Verificando integridad del repositorio (B2)..."
+export RESTIC_REPOSITORY="{{ restic_repo_remote }}"
+restic check
+
+mkdir -p /var/lib/node_exporter/textfile_collector
+cat <<EOM > /var/lib/node_exporter/textfile_collector/backup_status.prom
+backup_last_run_timestamp $(date +%s)
+backup_last_run_success $BACKUP_OK
+EOM
+
+echo "Backup con Restic completado (éxito: $BACKUP_OK)"

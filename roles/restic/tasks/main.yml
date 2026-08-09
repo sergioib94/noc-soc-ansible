@@ -1,2 +1,69 @@
 ---
 # tasks file for restic
+
+- name: Comprobar si Restic ya está instalado con la versión correcta
+  ansible.builtin.command: "{{ restic_binary_path }} version"
+  register: restic_check
+  changed_when: false
+  failed_when: false
+
+- name: Instalar bzip2 (necesario para descomprimir el binario de Restic)
+  ansible.builtin.apt:
+    name: bzip2
+    state: present
+  when: restic_version not in (restic_check.stdout | default(''))
+
+- name: Descargar el binario de Restic
+  ansible.builtin.get_url:
+    url: "https://github.com/restic/restic/releases/download/v{{ restic_version }}/restic_{{ restic_version }}_linux_amd64.bz2"
+    dest: "/tmp/restic_{{ restic_version }}_linux_amd64.bz2"
+    mode: "0644"
+  when: restic_version not in (restic_check.stdout | default(''))
+
+- name: Descomprimir el binario
+  ansible.builtin.command: "bunzip2 -f /tmp/restic_{{ restic_version }}_linux_amd64.bz2"
+  args:
+    creates: "/tmp/restic_{{ restic_version }}_linux_amd64"
+  when: restic_version not in (restic_check.stdout | default(''))
+
+- name: Instalar el binario en el PATH
+  ansible.builtin.copy:
+    src: "/tmp/restic_{{ restic_version }}_linux_amd64"
+    dest: "{{ restic_binary_path }}"
+    mode: "0755"
+    remote_src: true
+  when: restic_version not in (restic_check.stdout | default(''))
+
+- name: Guardar la contraseña del repositorio Restic
+  ansible.builtin.copy:
+    content: "{{ vault_restic_password }}"
+    dest: "/home/{{ lab_user }}/.restic-password"
+    owner: "{{ lab_user }}"
+    mode: "0600"
+  no_log: true
+
+- name: Guardar las credenciales de Backblaze B2
+  ansible.builtin.template:
+    src: b2-credentials.j2
+    dest: "/home/{{ lab_user }}/.b2-credentials"
+    owner: "{{ lab_user }}"
+    mode: "0600"
+  no_log: true
+
+- name: Inicializar el repositorio local de Restic (si no existe)
+  ansible.builtin.command: "{{ restic_binary_path }} init"
+  environment:
+    RESTIC_REPOSITORY: "{{ restic_repo_local }}"
+    RESTIC_PASSWORD_FILE: "/home/{{ lab_user }}/.restic-password"
+  register: restic_init_local
+  failed_when:
+    - restic_init_local.rc != 0
+    - "'config file already exists' not in restic_init_local.stderr"
+  changed_when: "'created restic repository' in restic_init_local.stdout"
+
+- name: Desplegar el script de backup
+  ansible.builtin.template:
+    src: backup_restic.sh.j2
+    dest: "{{ noc_soc_home }}/backup_restic.sh"
+    owner: "{{ lab_user }}"
+    mode: "0750"

@@ -1,2 +1,5 @@
 ---
 # defaults file for restic
+
+restic_version: "0.17.3"
+restic_binary_path: /usr/local/bin/restic
