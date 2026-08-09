@@ -1,0 +1,3 @@
+noc_soc_home: "/home/{{ ansible_user_id }}/noc-soc"
+restic_repo_local: "/mnt/c/Users/sergio.ib/noc-soc-backups/restic-repo"
+restic_repo_remote: "b2:noc-soc-restic-backup:restic-repo"

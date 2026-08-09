@@ -1,0 +1,12 @@
+---
+- name: Provisionar el lab NOC/SOC completo
+  hosts: lab
+  become: true
+  roles:
+    - docker_base
+    - restic
+    - zabbix_stack
+    - monitoring_stack
+    - logging_stack
+    - automation_stack
+    - backup_alerting
