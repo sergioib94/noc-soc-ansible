@@ -1,2 +1,23 @@
 ---
 # tasks file for automation_stack
+
+- name: Crear el directorio del stack de automation
+  ansible.builtin.file:
+    path: "{{ automation_dir }}"
+    state: directory
+    owner: "{{ lab_user }}"
+    mode: "0755"
+
+- name: Desplegar el docker-compose.yml de automation
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ automation_dir }}/docker-compose.yml"
+    owner: "{{ lab_user }}"
+    mode: "0644"
+  register: automation_compose_file
+
+- name: Levantar el stack de automation
+  community.docker.docker_compose_v2:
+    project_src: "{{ automation_dir }}"
+    state: present
+    recreate: "{{ 'always' if automation_compose_file.changed else 'auto' }}"

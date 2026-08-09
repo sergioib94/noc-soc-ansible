@@ -8,5 +8,5 @@
     - zabbix_stack
     - { role: monitoring_stack, tags: monitoring_stack }
     - { role: logging_stack, tags: logging_stack }
-    - automation_stack
+    - { role: automation_stack, tags: automation_stack }
     - backup_alerting

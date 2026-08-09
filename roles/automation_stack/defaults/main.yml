@@ -1,2 +1,4 @@
 ---
 # defaults file for automation_stack
+
+automation_dir: "{{ noc_soc_home }}/automation"
