@@ -60,3 +60,8 @@
     state: directory
     owner: "{{ lab_user }}"
     mode: "0755"
+
+- name: Crear la red Docker compartida del lab
+  community.docker.docker_network:
+    name: noc-soc-shared
+    state: present

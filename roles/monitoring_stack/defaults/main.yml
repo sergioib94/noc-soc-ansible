@@ -1,2 +1,5 @@
 ---
 # defaults file for monitoring_stack
+
+monitoring_dir: "{{ noc_soc_home }}/monitoring"
+grafana_admin_user: admin

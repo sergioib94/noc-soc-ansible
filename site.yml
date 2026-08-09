@@ -6,7 +6,7 @@
     - docker_base
     - restic
     - zabbix_stack
-    - monitoring_stack
+    - { role: monitoring_stack, tags: monitoring_stack }
     - logging_stack
     - automation_stack
     - backup_alerting

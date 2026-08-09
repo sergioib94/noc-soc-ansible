@@ -1,0 +1,46 @@
+services:
+  victoriametrics:
+    image: victoriametrics/victoria-metrics:latest
+    ports: ["8428:8428"]
+    volumes:
+      - ./victoriametrics.yml:/etc/victoriametrics/scrape.yml
+      - victoriametrics-data:/storage
+    command:
+      - "-storageDataPath=/storage"
+      - "-promscrape.config=/etc/victoriametrics/scrape.yml"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    ports: ["3000:3000"]
+    volumes:
+      - grafana-storage:/var/lib/grafana
+    restart: unless-stopped
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    ports: ["9100:9100"]
+    volumes:
+      - /var/lib/node_exporter/textfile_collector:/var/lib/node_exporter/textfile_collector:ro
+    command:
+      - "--collector.textfile.directory=/var/lib/node_exporter/textfile_collector"
+    restart: unless-stopped
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    ports: ["8081:8080"]
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    restart: unless-stopped
+
+networks:
+  default:
+    name: noc-soc-shared
+    external: true
+
+volumes:
+  grafana-storage:
+  victoriametrics-data:

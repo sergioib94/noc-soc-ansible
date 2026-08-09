@@ -1,2 +1,31 @@
 ---
 # tasks file for monitoring_stack
+
+- name: Crear el directorio del stack de monitoring
+  ansible.builtin.file:
+    path: "{{ monitoring_dir }}"
+    state: directory
+    owner: "{{ lab_user }}"
+    mode: "0755"
+
+- name: Desplegar el docker-compose.yml de monitoring
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ monitoring_dir }}/docker-compose.yml"
+    owner: "{{ lab_user }}"
+    mode: "0644"
+  register: monitoring_compose_file
+
+- name: Desplegar la config de scrape (victoriametrics.yml)
+  ansible.builtin.template:
+    src: victoriametrics.yml.j2
+    dest: "{{ monitoring_dir }}/victoriametrics.yml"
+    owner: "{{ lab_user }}"
+    mode: "0644"
+  register: monitoring_scrape_config
+
+- name: Levantar el stack de monitoring
+  community.docker.docker_compose_v2:
+    project_src: "{{ monitoring_dir }}"
+    state: present
+    recreate: "{{ 'always' if (monitoring_compose_file.changed or monitoring_scrape_config.changed) else 'auto' }}"
