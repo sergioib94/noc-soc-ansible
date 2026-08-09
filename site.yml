@@ -5,7 +5,7 @@
   roles:
     - docker_base
     - restic
-    - zabbix_stack
+    - { role: zabbix_stack, tags: zabbix_stack }
     - { role: monitoring_stack, tags: monitoring_stack }
     - { role: logging_stack, tags: logging_stack }
     - { role: automation_stack, tags: automation_stack }

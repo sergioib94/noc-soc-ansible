@@ -1,2 +1,40 @@
 ---
 # tasks file for zabbix_stack
+
+- name: Crear el directorio del stack de Zabbix
+  ansible.builtin.file:
+    path: "{{ zabbix_dir }}"
+    state: directory
+    owner: "{{ lab_user }}"
+    mode: "0755"
+
+- name: Desplegar el docker-compose.yml de Zabbix
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ zabbix_dir }}/docker-compose.yml"
+    owner: "{{ lab_user }}"
+    mode: "0644"
+  register: zabbix_compose_file
+
+- name: Levantar Postgres primero (postgres-server)
+  community.docker.docker_compose_v2:
+    project_src: "{{ zabbix_dir }}"
+    services: [postgres-server]
+    state: present
+    recreate: "{{ 'always' if zabbix_compose_file.changed else 'auto' }}"
+
+- name: Esperar a que Postgres acepte conexiones
+  ansible.builtin.command: >
+    docker exec zabbix-postgres-server-1 pg_isready -U zabbix
+  register: pg_ready
+  retries: 10
+  delay: 3
+  until: pg_ready.rc == 0
+  changed_when: false
+
+- name: Levantar zabbix-server y zabbix-web
+  community.docker.docker_compose_v2:
+    project_src: "{{ zabbix_dir }}"
+    services: [zabbix-server, zabbix-web]
+    state: present
+    recreate: "{{ 'always' if zabbix_compose_file.changed else 'auto' }}"

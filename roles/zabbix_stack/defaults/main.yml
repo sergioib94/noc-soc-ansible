@@ -1,2 +1,4 @@
 ---
 # defaults file for zabbix_stack
+
+zabbix_dir: "{{ noc_soc_home }}/zabbix"
