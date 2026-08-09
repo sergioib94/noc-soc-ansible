@@ -1,2 +1,4 @@
 ---
 # defaults file for logging_stack
+
+logging_dir: "{{ noc_soc_home }}/logging"

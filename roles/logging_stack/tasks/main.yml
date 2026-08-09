@@ -1,2 +1,31 @@
 ---
 # tasks file for logging_stack
+
+- name: Crear el directorio del stack de logging
+  ansible.builtin.file:
+    path: "{{ logging_dir }}"
+    state: directory
+    owner: "{{ lab_user }}"
+    mode: "0755"
+
+- name: Desplegar el docker-compose.yml de logging
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ logging_dir }}/docker-compose.yml"
+    owner: "{{ lab_user }}"
+    mode: "0644"
+  register: logging_compose_file
+
+- name: Desplegar la config de Alloy
+  ansible.builtin.template:
+    src: alloy-config.alloy.j2
+    dest: "{{ logging_dir }}/alloy-config.alloy"
+    owner: "{{ lab_user }}"
+    mode: "0644"
+  register: logging_alloy_config
+
+- name: Levantar el stack de logging
+  community.docker.docker_compose_v2:
+    project_src: "{{ logging_dir }}"
+    state: present
+    recreate: "{{ 'always' if (logging_compose_file.changed or logging_alloy_config.changed) else 'auto' }}"

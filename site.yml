@@ -7,6 +7,6 @@
     - restic
     - zabbix_stack
     - { role: monitoring_stack, tags: monitoring_stack }
-    - logging_stack
+    - { role: logging_stack, tags: logging_stack }
     - automation_stack
     - backup_alerting
