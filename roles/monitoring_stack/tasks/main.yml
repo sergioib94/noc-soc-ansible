@@ -24,6 +24,13 @@
     mode: "0644"
   register: monitoring_scrape_config
 
+- name: Crear el directorio de provisioning de Grafana
+  ansible.builtin.file:
+    path: "{{ monitoring_dir }}/provisioning/alerting"
+    state: directory
+    owner: "{{ lab_user }}"
+    mode: "0755"
+
 - name: Levantar el stack de monitoring
   community.docker.docker_compose_v2:
     project_src: "{{ monitoring_dir }}"

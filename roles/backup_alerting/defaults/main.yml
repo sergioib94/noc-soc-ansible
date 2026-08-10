@@ -1,2 +1,5 @@
 ---
 # defaults file for backup_alerting
+
+grafana_alert_folder: "BK"
+grafana_prometheus_datasource_uid: "dfsoxl3imcqo0a"

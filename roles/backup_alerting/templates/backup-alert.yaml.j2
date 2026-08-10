@@ -1,0 +1,134 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: BK
+    folder: "{{ grafana_alert_folder }}"
+    interval: 1m
+    rules:
+      - uid: efu239b2mboqoe
+        title: "Failed Backup"
+        condition: E
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: "{{ grafana_prometheus_datasource_uid }}"
+            model:
+              datasource:
+                type: prometheus
+                uid: "{{ grafana_prometheus_datasource_uid }}"
+              editorMode: code
+              exemplar: false
+              expr: "backup_last_run_success"
+              instant: true
+              intervalMs: 1000
+              legendFormat: "__auto"
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: "{{ grafana_prometheus_datasource_uid }}"
+            model:
+              datasource:
+                type: prometheus
+                uid: "{{ grafana_prometheus_datasource_uid }}"
+              editorMode: code
+              exemplar: false
+              expr: "time() - backup_last_run_timestamp"
+              instant: true
+              intervalMs: 1000
+              legendFormat: "__auto"
+              maxDataPoints: 43200
+              range: false
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: "__expr__"
+            model:
+              conditions:
+                - evaluator:
+                    params: [1]
+                    type: lt
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: "__expr__"
+                uid: "__expr__"
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+          - refId: D
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: "__expr__"
+            model:
+              conditions:
+                - evaluator:
+                    params: [93600, 0]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: []
+                  reducer:
+                    params: []
+                    type: avg
+                  type: query
+              datasource:
+                name: Expression
+                type: "__expr__"
+                uid: "__expr__"
+              expression: B
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: D
+              type: threshold
+          - refId: E
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: "__expr__"
+            model:
+              conditions:
+                - evaluator:
+                    params: [0, 0]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: []
+                  reducer:
+                    params: []
+                    type: avg
+                  type: query
+              datasource:
+                name: Expression
+                type: "__expr__"
+                uid: "__expr__"
+              expression: "$C || $D"
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: E
+              type: math
+        noDataState: NoData
+        execErrState: Error
+        for: 5m
+        keep_firing_for: 10m
+        isPaused: false
+        notification_settings:
+          receiver: "Backup-alerts"

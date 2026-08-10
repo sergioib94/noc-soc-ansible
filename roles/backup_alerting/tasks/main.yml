@@ -1,2 +1,18 @@
 ---
 # tasks file for backup_alerting
+
+- name: Desplegar la regla de alerta de backup fallido
+  ansible.builtin.template:
+    src: backup-alert.yaml.j2
+    dest: "{{ noc_soc_home }}/monitoring/provisioning/alerting/backup-alert.yaml"
+    owner: "{{ lab_user }}"
+    mode: "0644"
+  register: backup_alert_rule
+
+- name: Programar la ejecución diaria del backup
+  ansible.builtin.cron:
+    name: "Backup NOC-SOC con Restic"
+    minute: "0"
+    hour: "3"
+    job: "{{ noc_soc_home }}/backup_restic.sh >> /var/log/noc-soc-backup.log 2>&1"
+    user: root
