@@ -1,2 +1,4 @@
 *.retry
 .vault_pass
+certs/ca/rootCA-key.pem
+certs/*.key

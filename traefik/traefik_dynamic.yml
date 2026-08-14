@@ -1,0 +1,9 @@
+tls:
+  certificates:
+    - certFile: /certs/lab.crt
+      keyFile: /certs/lab.key
+  stores:
+    default:
+      defaultCertificate:
+        certFile: /certs/lab.crt
+        keyFile: /certs/lab.key
