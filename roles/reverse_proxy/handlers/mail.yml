@@ -1,0 +1,23 @@
+---
+- name: Recrear traefik
+  community.docker.docker_compose_v2:
+    project_src: "{{ lab_base_dir }}"
+    files:
+      - docker-compose.reverse-proxy.yml
+    state: present
+    recreate: always
+  listen: "Recrear traefik"
+
+- name: Recrear authelia
+  ansible.builtin.command: >
+    docker compose -f {{ lab_base_dir }}/docker-compose.reverse-proxy.yml
+    up -d --force-recreate authelia
+  listen: "Recrear authelia"
+
+- name: Recrear stack reverse-proxy
+  community.docker.docker_compose_v2:
+    project_src: "{{ lab_base_dir }}"
+    files:
+      - docker-compose.reverse-proxy.yml
+    state: present
+  listen: "Recrear stack reverse-proxy"

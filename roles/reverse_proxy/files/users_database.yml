@@ -1,0 +1,7 @@
+users:
+  sergio:
+    displayname: "Sergio"
+    password: "$argon2id$v=19$m=65536,t=3,p=4$AHri2KwV4aP+0kj2Fpt4zw$lah4yWZo96Ok3OT2efD6s7qK2Otr5gHy/d/OPuA4Luo"
+    email: sergio@lab.local
+    groups:
+      - admins

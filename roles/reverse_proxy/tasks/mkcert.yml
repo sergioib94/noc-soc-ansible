@@ -1,0 +1,54 @@
+---
+- name: Instalar libnss3-tools
+  ansible.builtin.apt:
+    name: libnss3-tools
+    state: present
+    update_cache: true
+  become: true
+
+- name: Comprobar si mkcert ya está instalado
+  ansible.builtin.stat:
+    path: /usr/local/bin/mkcert
+  register: mkcert_bin
+
+- name: Descargar binario de mkcert
+  ansible.builtin.get_url:
+    url: "https://github.com/FiloSottile/mkcert/releases/download/v1.4.4/mkcert-v1.4.4-linux-amd64"
+    dest: /usr/local/bin/mkcert
+    mode: '0755'
+  become: true
+  when: not mkcert_bin.stat.exists
+
+- name: Comprobar si la CA ya existe
+  ansible.builtin.stat:
+    path: "{{ mkcert_ca_root }}/rootCA.pem"
+  register: ca_root_cert
+
+- name: Crear directorio de la CA
+  ansible.builtin.file:
+    path: "{{ mkcert_ca_root }}"
+    state: directory
+    mode: '0755'
+  when: not ca_root_cert.stat.exists
+
+- name: Instalar CA local de mkcert
+  ansible.builtin.command: mkcert -install
+  environment:
+    CAROOT: "{{ mkcert_ca_root }}"
+  when: not ca_root_cert.stat.exists
+
+- name: Comprobar si el certificado wildcard ya existe
+  ansible.builtin.stat:
+    path: "{{ certs_dir }}/lab.crt"
+  register: wildcard_cert
+
+- name: Generar certificado wildcard para el lab
+  ansible.builtin.command: >
+    mkcert -cert-file {{ certs_dir }}/lab.crt
+           -key-file {{ certs_dir }}/lab.key
+           "*.{{ lab_domain }}" {{ lab_domain }}
+  environment:
+    CAROOT: "{{ mkcert_ca_root }}"
+  args:
+    chdir: "{{ certs_dir }}"
+  when: not wildcard_cert.stat.exists

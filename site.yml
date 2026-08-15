@@ -4,9 +4,10 @@
   become: true
   roles:
     - docker_base
-    - restic
+    - { role: restic, tags: restic }
     - { role: zabbix_stack, tags: zabbix_stack }
     - { role: monitoring_stack, tags: monitoring_stack }
     - { role: logging_stack, tags: logging_stack }
     - { role: automation_stack, tags: automation_stack }
     - { role: backup_alerting, tags: backup_alerting }
+    - { role: reverse_proxy, tags: reverse_proxy }

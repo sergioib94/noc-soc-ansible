@@ -1,0 +1,20 @@
+#lab_domain: "lab.local"
+#lab_subdomains:
+#  traefik: "traefik.lab.local"
+#  grafana: "grafana.lab.local"
+#  zabbix: "zabbix.lab.local"
+#  n8n: "n8n.lab.local"
+#  auth: "auth.lab.local"
+
+lab_domain: "lab.local"
+lab_base_dir: "/home/sergioib/noc-soc-ansible"
+
+mkcert_ca_root: "{{ lab_base_dir }}/certs/ca"
+certs_dir: "{{ lab_base_dir }}/certs"
+
+traefik_image: "traefik:v3.6"
+authelia_image: "authelia/authelia:latest"
+
+authelia_session_secret: "{{ vault_authelia_session_secret }}"
+authelia_storage_encryption_key: "{{ vault_authelia_storage_encryption_key }}"
+authelia_jwt_secret: "{{ vault_authelia_jwt_secret }}"

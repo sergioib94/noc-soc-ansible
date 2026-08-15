@@ -1,0 +1,21 @@
+http:
+  middlewares:
+    authelia:
+      forwardAuth:
+        address: "http://authelia:9091/api/verify?rd=https://auth.{{ lab_domain }}"
+        trustForwardHeader: true
+        authResponseHeaders:
+          - Remote-User
+          - Remote-Groups
+          - Remote-Name
+          - Remote-Email
+
+tls:
+  certificates:
+    - certFile: /certs/lab.crt
+      keyFile: /certs/lab.key
+  stores:
+    default:
+      defaultCertificate:
+        certFile: /certs/lab.crt
+        keyFile: /certs/lab.key

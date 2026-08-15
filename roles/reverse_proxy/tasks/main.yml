@@ -1,0 +1,12 @@
+---
+- name: Incluir tareas de red Docker
+  ansible.builtin.import_tasks: network.yml
+
+- name: Incluir tareas de CA local (mkcert)
+  ansible.builtin.import_tasks: mkcert.yml
+
+- name: Incluir tareas de Traefik
+  ansible.builtin.import_tasks: traefik.yml
+
+- name: Incluir tareas de Authelia
+  ansible.builtin.import_tasks: authelia.yml

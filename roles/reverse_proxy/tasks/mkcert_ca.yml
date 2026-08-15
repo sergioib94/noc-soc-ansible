@@ -1,0 +1,4 @@
+- name: Crear red Docker para el reverse proxy
+  community.docker.docker_network:
+    name: lab_proxy
+    state: present

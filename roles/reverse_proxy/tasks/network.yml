@@ -1,0 +1,5 @@
+---
+- name: Crear red Docker lab_proxy
+  community.docker.docker_network:
+    name: lab_proxy
+    state: present

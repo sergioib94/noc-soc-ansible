@@ -1,0 +1,47 @@
+services:
+  traefik:
+    image: {{ traefik_image }}
+    container_name: traefik
+    restart: unless-stopped
+    command:
+      - "--configFile=/etc/traefik/traefik.yml"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - {{ lab_base_dir }}/traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      - {{ lab_base_dir }}/traefik/traefik_dynamic.yml:/etc/traefik/dynamic/dynamic.yml:ro
+      - {{ certs_dir }}:/certs:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - lab_proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.traefik-dashboard.rule=Host(`traefik.{{ lab_domain }}`)"
+      - "traefik.http.routers.traefik-dashboard.entrypoints=websecure"
+      - "traefik.http.routers.traefik-dashboard.tls=true"
+      - "traefik.http.routers.traefik-dashboard.service=api@internal"
+
+  authelia:
+    image: {{ authelia_image }}
+    container_name: authelia
+    restart: unless-stopped
+    volumes:
+      - {{ lab_base_dir }}/authelia/configuration.yml:/config/configuration.yml
+      - {{ lab_base_dir }}/authelia/users_database.yml:/config/users_database.yml
+      - authelia-data:/config/data
+    networks:
+      - lab_proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.authelia.rule=Host(`auth.{{ lab_domain }}`)"
+      - "traefik.http.routers.authelia.entrypoints=websecure"
+      - "traefik.http.routers.authelia.tls=true"
+      - "traefik.docker.network=lab_proxy"
+
+networks:
+  lab_proxy:
+    external: true
+
+volumes:
+  authelia-data:
