@@ -1,0 +1,42 @@
+theme: dark
+
+server:
+  address: 'tcp://:9091'
+
+log:
+  level: info
+
+totp:
+  issuer: lab.local
+
+identity_validation:
+  reset_password:
+    jwt_secret: '876161410c0ab93a0a7fbcfe45a94ec9b11722dc72aacaffca04d37ad336a8ac'
+
+authentication_backend:
+  file:
+    path: /config/users_database.yml
+
+access_control:
+  default_policy: deny
+  rules:
+    - domain: "auth.lab.local"
+      policy: bypass
+    - domain: "*.lab.local"
+      policy: two_factor
+
+session:
+  name: authelia_session
+  secret: 'd83d143004cce609074f0b08e2d2afddd6c2b1d4b48751583dd3c7390df3b7a7'
+  cookies:
+    - domain: 'lab.local'
+      authelia_url: 'https://auth.lab.local'
+
+storage:
+  encryption_key: '66d2c87370deb99eb1db1985cd273d98ba301d2bf7bed47e972d08481057878f'
+  local:
+    path: /config/data/db.sqlite3
+
+notifier:
+  filesystem:
+    filename: /config/data/notification.txt
