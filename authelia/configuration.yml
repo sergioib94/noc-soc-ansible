@@ -33,7 +33,7 @@ session:
       authelia_url: 'https://auth.lab.local'
 
 storage:
-  encryption_key: '66d2c87370deb99eb1db1985cd273d98ba301d2bf7bed47e972d08481057878f'
+  encryption_key: '66d2c87370deb99eb1db1985cd273d98ba201d2bf7bed47e072d08481057878f'
   local:
     path: /config/data/db.sqlite3
 
